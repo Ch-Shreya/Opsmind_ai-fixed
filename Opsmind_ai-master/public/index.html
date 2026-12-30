@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpsMind AI - Corporate Knowledge Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+    
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect x="4" y="4" width="24" height="24" rx="6" fill="url(#logoGradient)"/>
+                        <path d="M12 16L15 19L20 13" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logoGradient" x1="4" y1="4" x2="28" y2="28">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="100%" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>OpsMind AI</h1>
+                    <p>Corporate Knowledge Assistant</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" id="docsBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    My Documents
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="upload-section" id="uploadSection">
+            <div class="upload-card">
+                <div class="upload-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </div>
+                <h2>Upload Your Documents</h2>
+                <p>Upload PDF documents to build your corporate knowledge base</p>
+                
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="fileInput" accept=".pdf" hidden>
+                    <div class="upload-content">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="12" y1="18" x2="12" y2="12"></line>
+                            <line x1="9" y1="15" x2="15" y2="15"></line>
+                        </svg>
+                        <p class="upload-text">Drag & drop PDF files here</p>
+                        <p class="upload-subtext">or click to browse</p>
+                        <button class="btn-primary" id="selectFileBtn">Select File</button>
+                    </div>
+                </div>
+
+                <div class="upload-status" id="uploadStatus" style="display: none;">
+                    <div class="status-icon">
+                        <div class="spinner"></div>
+                    </div>
+                    <p class="status-text" id="statusText">Processing...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="chat-section" id="outputSection">
+            <div style="display: flex; flex-direction: column; gap: 20px; height: 650px;">
+                
+                <div class="chat-container" style="flex: 0 0 160px; display: flex; flex-direction: column; overflow: hidden; border-color: rgba(99, 102, 241, 0.3);">
+                    <div class="chat-header" style="padding: 12px 20px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 8px; height: 8px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 8px #4ade80; animation: pulse 2s infinite;"></div>
+                            <h2 style="font-size: 1rem; margin: 0;">Knowledge Retrieval</h2>
+                        </div>
+                    </div>
+                    <div id="processingLogs" style="flex-grow: 1; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #a5b4fc; overflow-y: auto; padding: 12px 20px; background: rgba(15, 23, 42, 0.6);">
+                        <div>[SYSTEM] Terminal ready. Waiting for document context...</div>
+                    </div>
+                </div>
+
+                <div class="chat-container" style="flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; border-color: rgba(139, 92, 246, 0.3);">
+                    <div id="chatMessages" style="flex-grow: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; background: rgba(15, 23, 42, 0.2);">
+                        <div class="ai-bubble" style="background: rgba(99, 102, 241, 0.1); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--primary-color); font-size: 0.95rem;">
+                            Hello! I am your Corporate Assistant. Upload a document, then ask me anything about it.
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area" style="padding: 1.2rem; background: rgba(15, 23, 42, 0.5); border-top: 1px solid rgba(255,255,255,0.1);">
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" id="chatInput" placeholder="Ask a question about your documents..." 
+                                   style="flex-grow: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 12px 20px; border-radius: 10px; font-family: inherit; outline: none;">
+                            <button class="btn-primary" id="sendChatBtn" style="padding: 0 24px; border-radius: 10px;">
+                                <span>Send</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <style>
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+        #processingLogs::-webkit-scrollbar, #chatMessages::-webkit-scrollbar {
+            width: 5px;
+        }
+        #processingLogs::-webkit-scrollbar-thumb, #chatMessages::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+    </style>
+
+    <div class="modal" id="docsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>My Documents</h2>
+                <button class="btn-close" id="closeModalBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div> 
+             <div class="modal-body" id="documentsList">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading documents...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
