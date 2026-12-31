@@ -1,251 +1,128 @@
-# OpsMind AI - Context-Aware Corporate Knowledge Assistant
+# OpsMind AI: Context-Aware Corporate Knowledge Assistant
 
-A powerful AI-powered document knowledge base that allows you to upload PDF documents and ask questions using advanced embeddings and Google's Generative AI.
+OpsMind AI is a web application that answers questions about your company documents. You upload PDFs, ask questions in plain language, and get answers based on their content, with source snippets.
 
-## 🌟 Features
+## Features
 
-- **📄 PDF Upload**: Upload and process multiple PDF documents
-- **🤖 AI-Powered Chat**: Ask questions and get answers based on your documents
-- **🔍 Semantic Search**: Uses embeddings for accurate context retrieval
-- **💾 Vector Storage**: MongoDB-based vector storage for efficient searching
-- **🎨 Modern UI**: Beautiful, responsive interface with glassmorphism design
-- **⚡ Real-time Processing**: Instant document processing and embedding generation
+- **PDF upload:** accepts PDF files up to 10 MB
+- **Text processing:** extracts text and splits it into 1000-character chunks with a 200-character overlap
+- **Semantic search:** finds the 3 most relevant chunks using MongoDB Atlas Vector Search
+- **AI answers:** streams Gemini responses as they are generated
+- **Source citations:** shows the matching snippets and similarity scores
+- **Chat history:** saves conversations in MongoDB and uses them as context
+- **Document management:** lists and deletes uploaded documents
 
-## 🛠️ Technology Stack
+## Technologies Used
 
-### Backend
-- **Node.js & Express**: Server framework
-- **MongoDB**: Database for documents and embeddings
-- **Google Generative AI**: For embeddings and chat responses
-- **pdf-parse**: PDF text extraction
-- **Multer**: File upload handling
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Node.js, Express |
+| Database | MongoDB Atlas with Vector Search |
+| AI | Gemini API (`gemini-embedding-001`, `gemini-3-flash-preview`) |
+| Libraries | Multer, pdf-parse, dotenv, cors |
 
-### Frontend
-- **HTML5/CSS3**: Modern, responsive design
-- **Vanilla JavaScript**: No framework dependencies
-- **Glassmorphism UI**: Beautiful visual effects
-- **Custom Animations**: Smooth transitions and interactions
+## Architecture
 
-## 📋 Prerequisites
-
-- Node.js (v18 or higher)
-- MongoDB (local or cloud instance)
-- Google API Key (for Generative AI)
-
-## 🚀 Quick Start
-
-### 1. Install Dependencies
-
-```bash
-npm install
+```mermaid
+flowchart LR
+    U[Browser] -->|Upload PDF| S[Express server]
+    S --> P[Extract and chunk text]
+    P --> E[Gemini embeddings]
+    E --> DB[(MongoDB Atlas)]
+    U -->|Question| S
+    S -->|Vector search| DB
+    DB -->|Relevant chunks and history| S
+    S --> G[Gemini model]
+    G -->|Streamed answer| U
 ```
 
-### 2. Configure Environment Variables
+## Setup and Installation
 
-Create a `.env` file in the root directory:
+**Prerequisites:** Node.js 18 or higher, a MongoDB Atlas cluster and a [Gemini API key](https://aistudio.google.com/apikey).
 
-```env
-# MongoDB Configuration
-MONGODB_URI=mongodb://localhost:27017/opsmind-ai
+1. Clone the repository and install the dependencies:
 
-# Google Generative AI API Key
-GOOGLE_API_KEY=your_google_api_key_here
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+   cd YOUR_REPOSITORY
+   npm install
+   ```
 
-# Server Configuration
-PORT=3000
-NODE_ENV=development
+2. Create a `.env` file in the project root:
 
-# Upload Configuration
-MAX_FILE_SIZE=10485760
-ALLOWED_FILE_TYPES=application/pdf
-```
+   ```env
+   MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@YOUR_CLUSTER.mongodb.net/opsmind
+   GOOGLE_API_KEY=your_gemini_api_key
+   PORT=3000
+   MAX_FILE_SIZE=10485760
+   ```
 
-### 3. Get Google API Key
+3. In MongoDB Atlas, add your IP address under **Network Access**.
 
-1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Create a new API key
-3. Copy and paste it into your `.env` file
+## Running the Application
 
-### 4. Start MongoDB
-
-If using local MongoDB:
-```bash
-mongod
-```
-
-Or use MongoDB Atlas (cloud):
-- Create a free cluster at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-- Get your connection string
-- Update `MONGODB_URI` in `.env`
-
-### 5. Run the Application
-
-Development mode (with auto-reload):
-```bash
-npm run dev
-```
-
-Production mode:
 ```bash
 npm start
 ```
 
-### 6. Access the Application
+For development with automatic restart, use `npm run dev`. Then open http://localhost:3000, upload a PDF and ask a question. On the first run, wait about a minute for the vector index to be ready.
 
-Open your browser and navigate to:
-```
-http://localhost:3000
-```
+## API Endpoints
 
-## 📖 Usage
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/upload` | Upload and process a PDF |
+| POST | `/api/chat` | Ask a question |
+| GET | `/api/documents` | List documents |
+| DELETE | `/api/documents/:id` | Delete a document |
 
-### Upload Documents
+## Module Dependency Graph
 
-1. Click on the upload area or drag & drop PDF files
-2. Wait for processing (text extraction + embedding generation)
-3. Documents are automatically saved to the knowledge base
-
-### Ask Questions
-
-1. Type your question in the chat input
-2. Press Enter or click the send button
-3. Get AI-generated answers based on your documents
-4. View source references for each answer
-
-### Manage Documents
-
-1. Click "My Documents" in the header
-2. View all uploaded documents
-3. Delete documents as needed
-
-## 🏗️ Project Structure
-
-```
-opsmind-ai/
-├── config/
-│   └── database.js          # MongoDB configuration
-├── src/
-│   ├── server.js            # Express server & API routes
-│   ├── pdfProcessor.js      # PDF text extraction
-│   ├── embeddingService.js  # AI embeddings generation
-│   ├── vectorStorage.js     # Vector database operations
-│   └── uploadService.js     # File upload handling
-├── public/
-│   ├── index.html          # Frontend UI
-│   ├── styles.css          # Styling
-│   └── app.js              # Frontend JavaScript
-├── uploads/
-│   └── pdfs/               # Uploaded PDF storage
-├── .env                    # Environment variables
-├── package.json
-└── README.md
+```mermaid
+flowchart TD
+    S[src/server.js] --> D[config/database.js]
+    S --> U[src/uploadService.js]
+    S --> P[src/pdfProcessor.js]
+    S --> E[src/embeddingService.js]
+    S --> V[src/vectorStorage.js]
+    V --> D
 ```
 
-## 🔌 API Endpoints
+## Main Functions
 
-### Health Check
-```
-GET /api/health
-```
+| File | Functions |
+|---|---|
+| `config/database.js` | `connectDB`, `getDB`, `getCollection`, `closeDB` |
+| `src/pdfProcessor.js` | `extractText`, `chunkText`, `processPDFForEmbedding` |
+| `src/embeddingService.js` | `generateEmbedding`, `generateEmbeddings`, `generateQueryEmbedding` |
+| `src/vectorStorage.js` | `saveDocument`, `saveEmbeddings`, `getAllDocuments`, `deleteDocument` |
 
-### Upload Document
-```
-POST /api/upload
-Content-Type: multipart/form-data
-Body: { pdf: <file> }
-```
+## Screenshots
 
-### Get All Documents
-```
-GET /api/documents
-```
+### Home page
+![Home page](screenshots/home.png)
 
-### Delete Document
-```
-DELETE /api/documents/:id
-```
+### MongoDB collections
+![MongoDB collections](screenshots/database.png)
 
-### Chat/Query
-```
-POST /api/chat
-Content-Type: application/json
-Body: { question: "Your question here" }
-```
+### CodeZero in VS Code
+![CodeZero in VS Code](screenshots/codezero.png)
 
-## 🎨 UI Features
+<!--
+![CodeZero Graph](screenshots/graph.png)
+![CodeZero Functions](screenshots/functions.png)
+![CodeZero Git Tree](screenshots/git-tree.png)
+-->
 
-- **Glassmorphism Design**: Modern frosted glass effect
-- **Smooth Animations**: Engaging micro-interactions
-- **Responsive Layout**: Works on all screen sizes
-- **Dark Theme**: Eye-friendly dark color scheme
-- **Real-time Updates**: Live chat and upload progress
-- **Drag & Drop**: Easy file uploads
+## AI Development Experience
 
-## 🔧 Configuration
+I used CodeZero (Code0) inside VS Code, with the OpenRouter free model, to understand and review the project. I asked questions about the repository in its chat, and it analysed the code and produced explanations and diagrams.
 
-### Adjust Chunk Size
+### Tasks Completed with CodeZero
 
-In `src/pdfProcessor.js`, modify the `chunkSize` parameter:
-```javascript
-chunkText(text, chunkSize = 1000, overlap = 200)
-```
-
-### Change Maximum File Size
-
-In `.env`:
-```env
-MAX_FILE_SIZE=10485760  # 10MB in bytes
-```
-
-### Modify Search Results
-
-In `src/server.js`, change the `topK` parameter:
-```javascript
-const relevantChunks = await embeddingService.findSimilarChunks(
-  question, 
-  allEmbeddings, 
-  5  // Number of results
-);
-```
-
-## 🐛 Troubleshooting
-
-### MongoDB Connection Error
-- Ensure MongoDB is running: `mongod`
-- Check connection string in `.env`
-- Verify network access (if using Atlas)
-
-### API Key Issues
-- Verify Google API key is valid
-- Check API key has Generative AI enabled
-- Ensure no extra spaces in `.env` file
-
-### Upload Failures
-- Check file is PDF format
-- Verify file size under limit
-- Ensure uploads directory exists
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📝 License
-
-ISC License
-
-## 🙏 Acknowledgments
-
-- Google Generative AI for embeddings and chat
-- MongoDB for vector storage
-- The open-source community
-
-## 📞 Support
-
-For issues and questions:
-- Create an issue on GitHub
-- Check existing documentation
-- Review API logs for errors
-
----
-
-Built with ❤️ using Node.js, MongoDB, and Google AI
+1. **Architecture analysis:** reviewed how the project is structured.
+2. **Frontend and backend review:** examined the web interface and the Express server.
+3. **API analysis:** went through the upload, chat and document endpoints.
+4. **Database and AI services:** examined the MongoDB and Gemini integration.
+5. **Dependency graph:** mapped how the modules depend on each other.
